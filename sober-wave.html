@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sober Wave">
+<meta name="theme-color" content="#060612">
+<title>SOBER WAVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#060612;overflow-x:hidden;font-size:18px;}
+body{font-family:'Noto Serif JP',serif;color:#f5f5f5;min-height:100vh;min-height:-webkit-fill-available;}
+input[type=date]{color-scheme:dark;}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#060612}::-webkit-scrollbar-thumb{background:#1a1a2e;border-radius:2px}
+
+/* BG */
+#bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(255,215,0,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,215,0,0.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;}
+#orb1{top:-15%;left:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(255,107,53,0.12) 0%,transparent 70%);animation:orb1 9s ease-in-out infinite;}
+#orb2{bottom:-5%;right:-5%;width:400px;height:400px;background:radial-gradient(circle,rgba(126,203,247,0.1) 0%,transparent 70%);animation:orb2 11s ease-in-out infinite;}
+#orb3{top:45%;left:55%;width:300px;height:300px;background:radial-gradient(circle,rgba(255,215,0,0.07) 0%,transparent 70%);animation:orb3 13s ease-in-out infinite;}
+
+/* PARTICLES */
+.particle{position:fixed;border-radius:50%;pointer-events:none;z-index:300;animation:pfly 1.6s ease-out forwards;}
+
+/* LAYOUT */
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:20px 14px 80px;animation:fadeUp 0.5s ease-out;}
+
+/* HEADER */
+.logo-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;text-align:center;}
+.logo-wave{color:rgba(255,215,0,0.35);font-size:16px;letter-spacing:2px;}
+.logo-text{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#FFD700;letter-spacing:5px;}
+header{text-align:center;margin-bottom:16px;}
+
+/* TABS */
+.tabs{display:flex;gap:5px;margin-bottom:18px;background:rgba(255,255,255,0.03);border-radius:14px;padding:5px;border:1px solid rgba(255,255,255,0.05);}
+.tab{flex:1;padding:10px 4px;background:transparent;border:none;border-radius:10px;color:#222;font-size:13px;cursor:pointer;font-family:'Noto Serif JP',serif;transition:all 0.2s;white-space:nowrap;}
+.tab.active{background:rgba(255,215,0,0.11);color:#FFD700;font-weight:700;}
+
+/* PANELS */
+.panel{display:none;animation:fadeUp 0.3s ease-out;}
+.panel.active{display:block;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:0 20px;backdrop-filter:blur(6px);}
+.modal-bg.hidden{display:none;}
+.modal-box{background:#0e0e1a;border:1px solid rgba(255,215,0,0.2);border-radius:24px;padding:32px 24px;width:100%;max-width:380px;animation:fadeUp 0.3s ease-out;}
+.modal-title{font-size:22px;font-weight:900;color:#FFD700;margin-bottom:8px;text-align:center;}
+.modal-sub{font-size:15px;color:#2a2a2a;margin-bottom:20px;text-align:center;}
+#date-input{width:100%;padding:14px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,215,0,0.25);border-radius:14px;color:#fff;font-size:20px;font-family:'Noto Serif JP',serif;outline:none;text-align:center;margin-bottom:12px;}
+#date-preview{text-align:center;font-size:16px;color:#A8E063;margin-bottom:20px;font-weight:700;min-height:22px;}
+.btn-confirm{width:100%;padding:16px;background:linear-gradient(135deg,#FFD700,#FF6B35);border:none;border-radius:14px;color:#060612;font-size:19px;font-weight:900;cursor:pointer;font-family:'Noto Serif JP',serif;margin-bottom:10px;}
+.btn-cancel{width:100%;padding:12px;background:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#222;font-size:16px;cursor:pointer;font-family:'Noto Serif JP',serif;}
+
+/* ── HOME: START ── */
+.sunrise-card{position:relative;text-align:center;padding:36px 20px 28px;margin-bottom:16px;overflow:hidden;border-radius:28px;background:linear-gradient(180deg,rgba(255,200,50,0.1) 0%,rgba(255,140,50,0.06) 50%,rgba(6,6,18,0) 100%);}
+.sun-rays{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:120px;height:120px;pointer-events:none;}
+.sun-ray{position:absolute;top:50%;left:50%;width:2px;height:50px;margin-left:-1px;margin-top:0;transform-origin:50% 0%;background:linear-gradient(to bottom,rgba(255,215,0,0.4),transparent);animation:rayPulse 3s ease-in-out infinite;}
+.sun-circle{font-size:56px;margin-bottom:16px;display:block;filter:drop-shadow(0 0 20px rgba(255,215,0,0.5));animation:sunFloat 4s ease-in-out infinite;}
+.hero-title{font-size:32px;font-weight:900;color:#fff;line-height:1.35;margin-bottom:12px;letter-spacing:-0.5px;}
+.hero-sub{font-size:17px;color:#333;line-height:1.9;}
+.hero-sub strong{color:#FFD700;}
+
+.carousel-wrap{margin-bottom:16px;}
+.carousel-label{font-size:13px;color:#2a2a2a;letter-spacing:2px;text-align:center;margin-bottom:10px;text-transform:uppercase;}
+.hook-wrap{position:relative;min-height:80px;}
+.hook-card{background:linear-gradient(135deg,rgba(255,215,0,0.08),rgba(255,140,50,0.05));border:1px solid rgba(255,215,0,0.18);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:opacity 0.5s,transform 0.5s;position:absolute;top:0;left:0;right:0;opacity:0;transform:translateY(8px) scale(0.98);pointer-events:none;}
+.hook-card.active{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;position:relative;}
+.hook-icon-wrap{width:48px;height:48px;border-radius:14px;background:rgba(255,215,0,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:28px;}
+.hook-stat{font-size:28px;font-weight:900;color:#FFD700;display:block;line-height:1;}
+.hook-label{font-size:15px;color:#333;line-height:1.5;margin-top:2px;display:block;}
+.hook-dots{display:flex;gap:6px;justify-content:center;margin-top:10px;}
+.hook-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,215,0,0.2);cursor:pointer;transition:all 0.3s;}
+.hook-dot.active{background:#FFD700;width:18px;border-radius:3px;}
+
+.timeline-teaser{display:flex;align-items:center;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:18px;padding:16px 12px;margin-bottom:20px;}
+.teaser-item{display:flex;flex-direction:column;align-items:center;flex:1;gap:6px;}
+.teaser-dot{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,rgba(255,215,0,0.15),rgba(255,140,50,0.1));border:1px solid rgba(255,215,0,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.teaser-day{font-size:12px;color:#FFD700;font-weight:700;}
+.teaser-title{font-size:12px;color:#2a2a2a;text-align:center;line-height:1.3;}
+.teaser-sep{width:100%;height:1px;background:rgba(255,215,0,0.1);flex-shrink:0;}
+
+.btn-main{width:100%;padding:18px;background:linear-gradient(135deg,#FFD700,#FF9A3C);border:none;border-radius:16px;color:#060612;font-size:20px;font-weight:900;cursor:pointer;font-family:'Noto Serif JP',serif;letter-spacing:1px;margin-bottom:10px;box-shadow:0 8px 32px rgba(255,215,0,0.25);animation:pulse 2.2s ease-in-out infinite;}
+.btn-sub{width:100%;padding:14px;background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:14px;color:#2a2a2a;font-size:16px;cursor:pointer;font-family:'Noto Serif JP',serif;margin-bottom:20px;}
+.warm-msg{text-align:center;padding:16px 20px;background:rgba(255,215,0,0.04);border:1px solid rgba(255,215,0,0.08);border-radius:16px;margin-bottom:8px;}
+.warm-text{font-size:16px;color:#2a2a2a;line-height:1.8;}
+
+/* ── HOME: TRACKING ── */
+.date-badge{display:flex;justify-content:space-between;align-items:center;background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.12);border-radius:12px;padding:10px 14px;margin-bottom:14px;}
+.date-badge-l{font-size:15px;color:#FFD700;}
+.btn-date-change{font-size:14px;color:#2a2a2a;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:4px 10px;cursor:pointer;font-family:'Noto Serif JP',serif;}
+
+.timer-card{background:linear-gradient(135deg,rgba(255,215,0,0.08),rgba(255,107,53,0.08));border:1px solid rgba(255,215,0,0.15);border-radius:22px;padding:22px 14px 16px;text-align:center;margin-bottom:14px;}
+.timer-label{font-size:13px;letter-spacing:3px;color:#FFD700;margin-bottom:12px;}
+.timer-row{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:16px;}
+.timer-block{display:flex;flex-direction:column;align-items:center;}
+.timer-num{font-size:52px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}
+.timer-u{font-size:13px;color:#2a2a2a;margin-top:3px;}
+.timer-colon{font-size:30px;color:#222;padding-bottom:14px;}
+.savings-row{display:flex;gap:10px;}
+.savings-box{flex:1;background:rgba(0,0,0,0.3);border-radius:12px;padding:10px;text-align:center;}
+.savings-l{font-size:13px;color:#2a2a2a;display:block;margin-bottom:4px;}
+.savings-v{font-size:18px;font-weight:900;color:#7ECBF7;}
+
+.aff-card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:18px;padding:20px 18px;margin-bottom:14px;cursor:pointer;position:relative;overflow:hidden;}
+.aff-q{position:absolute;top:8px;left:14px;font-size:56px;color:rgba(255,215,0,0.1);font-family:Georgia,serif;line-height:1;}
+.aff-text{font-size:18px;font-weight:700;line-height:1.8;color:#f5f5f5;position:relative;z-index:1;}
+.aff-hint{font-size:13px;color:#222;margin-top:10px;text-align:right;}
+
+.next-card{background:rgba(126,203,247,0.06);border:1px solid rgba(126,203,247,0.12);border-radius:18px;padding:16px;margin-bottom:18px;}
+.next-l{font-size:13px;letter-spacing:2px;color:#7ECBF7;margin-bottom:12px;}
+.next-row{display:flex;gap:12px;align-items:center;}
+.next-icon{font-size:32px;}
+.next-title{font-size:17px;font-weight:700;color:#fff;margin-bottom:4px;}
+.next-days{font-size:15px;color:#2a2a2a;}
+.next-days strong{color:#FFD700;}
+.prog-bg{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#7ECBF7,#A8E063);border-radius:3px;transition:width 1s ease;}
+
+.sec-title{font-size:15px;color:#222;margin-bottom:10px;font-weight:700;}
+.dim-text{font-size:15px;color:#222;padding:12px 0;}
+.ms-card{display:flex;gap:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:14px;margin-bottom:8px;cursor:pointer;transition:all 0.2s;}
+.ms-card:active,.ms-card.celeb{background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);transform:scale(1.01);}
+.ms-icon{font-size:28px;flex-shrink:0;}
+.ms-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:3px;}
+.ms-body{font-size:14px;color:#2a2a2a;line-height:1.6;margin-bottom:5px;}
+.ms-day{font-size:13px;color:#FFD700;}
+.btn-reset{width:100%;padding:13px;background:transparent;border:1px solid rgba(255,255,255,0.07);border-radius:12px;color:#222;font-size:15px;cursor:pointer;font-family:'Noto Serif JP',serif;margin-top:14px;}
+
+/* ── TAB 1: ALCOHOL FACTS ── */
+.horror-header{text-align:center;padding:24px 0 14px;}
+.horror-title{font-size:24px;font-weight:900;color:#FF6B6B;line-height:1.4;margin-bottom:8px;}
+.fact-counter{display:inline-block;font-size:14px;color:#FF8FA3;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.2);border-radius:20px;padding:3px 12px;margin-bottom:6px;}
+.horror-sub{font-size:14px;color:#2a2a2a;}
+.btn-shake{width:100%;padding:14px;background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.25);border-radius:14px;color:#FF8FA3;font-size:17px;font-weight:700;cursor:pointer;font-family:'Noto Serif JP',serif;margin-bottom:16px;transition:all 0.2s;}
+.btn-shake.shaking{animation:shake 0.5s ease;}
+.facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.fact-card{background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.12);border-radius:16px;padding:14px 12px;cursor:pointer;transition:all 0.25s;min-height:115px;}
+.fact-card.flipped{background:rgba(255,107,107,0.14);border:1px solid rgba(255,107,107,0.3);}
+.fact-card.new-fact{border:1px solid rgba(255,107,107,0.35);box-shadow:0 0 12px rgba(255,107,107,0.15);animation:fadeUp 0.5s ease-out;}
+.fact-front{display:flex;flex-direction:column;gap:5px;}
+.fact-icon{font-size:24px;}
+.fact-cat{font-size:12px;color:#FF8FA3;letter-spacing:1px;text-transform:uppercase;}
+.fact-title{font-size:15px;font-weight:700;color:#fff;line-height:1.4;}
+.fact-tap{font-size:13px;color:#222;margin-top:4px;}
+.fact-back{display:flex;flex-direction:column;gap:6px;}
+.fact-back-cat{font-size:12px;color:#FF8FA3;letter-spacing:1px;text-transform:uppercase;}
+.fact-back-body{font-size:14px;color:#1a1a1a;line-height:1.7;flex:1;}
+.btn-load-more{width:100%;padding:16px;background:linear-gradient(135deg,rgba(255,107,107,0.15),rgba(255,107,107,0.08));border:1px solid rgba(255,107,107,0.3);border-radius:14px;color:#FF8FA3;font-size:18px;font-weight:700;cursor:pointer;font-family:'Noto Serif JP',serif;margin-bottom:8px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-load-more:disabled{opacity:0.7;cursor:not-allowed;}
+.load-hint{font-size:13px;color:#222;text-align:center;margin-bottom:16px;}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,107,107,0.3);border-top:2px solid #FF8FA3;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;}
+
+.damage-card{background:rgba(255,50,50,0.04);border:1px solid rgba(255,50,50,0.12);border-radius:18px;padding:18px;margin-bottom:16px;}
+.damage-title{font-size:16px;font-weight:700;color:#FF8FA3;margin-bottom:14px;}
+.damage-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.damage-item{background:rgba(0,0,0,0.3);border-radius:12px;padding:12px;text-align:center;}
+.damage-val{font-size:20px;font-weight:900;margin-bottom:4px;}
+.damage-label{font-size:13px;color:#2a2a2a;}
+.damage-note{font-size:13px;color:#222;text-align:center;}
+
+/* ── TAB 2: JOURNEY ── */
+.journey-hero{background:linear-gradient(135deg,rgba(255,215,0,0.06),rgba(168,224,99,0.06));border:1px solid rgba(255,215,0,0.12);border-radius:22px;padding:22px 16px 18px;margin-bottom:20px;text-align:center;}
+.journey-title{font-size:24px;font-weight:900;color:#FFD700;margin-bottom:6px;font-family:'Syne',sans-serif;}
+.journey-sub{font-size:14px;color:#2a2a2a;margin-bottom:16px;}
+.j-stats{display:flex;justify-content:center;align-items:center;margin-bottom:14px;}
+.j-stat{text-align:center;padding:0 16px;}
+.j-n{font-size:22px;font-weight:900;color:#FFD700;display:block;}
+.j-l{font-size:13px;color:#222;}
+.j-div{width:1px;height:32px;background:rgba(255,255,255,0.08);}
+.master-prog{height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;}
+.master-fill{height:100%;background:linear-gradient(90deg,#FFD700,#A8E063,#7ECBF7);border-radius:4px;transition:width 1.5s ease;}
+
+.timeline-wrap{position:relative;padding-left:40px;margin-bottom:20px;}
+.tl-item{position:relative;padding-bottom:24px;padding-left:20px;}
+.tl-line{position:absolute;left:0;top:26px;width:2px;height:calc(100% - 2px);}
+.tl-dot{position:absolute;left:-14px;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.4s;font-size:15px;}
+.tl-content{transition:opacity 0.4s;}
+.tl-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.tl-title{font-size:17px;font-weight:700;}
+.tl-days{font-size:13px;color:#222;flex-shrink:0;margin-left:8px;}
+.tl-body{font-size:14px;color:#2a2a2a;line-height:1.7;margin-bottom:4px;}
+.tl-check{font-size:13px;color:#A8E063;}
+.tl-next{font-size:13px;color:#FFD700;}
+
+.vision-card{background:linear-gradient(135deg,rgba(255,215,0,0.08),rgba(168,224,99,0.06));border:1px solid rgba(255,215,0,0.2);border-radius:22px;padding:24px 20px;text-align:center;}
+.vision-title{font-size:20px;font-weight:900;color:#FFD700;margin-bottom:14px;}
+.vision-body{font-size:16px;color:#333;line-height:2;}
+.vision-body strong{color:#FFD700;}
+.vision-body b{color:#A8E063;}
+
+/* ANIMATIONS */
+@keyframes pfly{0%{transform:translate(0,0)scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy))scale(0.1);opacity:0}}
+@keyframes orb1{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(40px,-30px)scale(1.1)}}
+@keyframes orb2{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(-30px,40px)scale(0.9)}}
+@keyframes orb3{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(20px,20px)scale(1.05)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,0.5)}50%{box-shadow:0 0 0 16px rgba(255,215,0,0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rayPulse{0%,100%{opacity:0.3;height:45px}50%{opacity:0.7;height:55px}}
+@keyframes sunFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes glow{0%,100%{opacity:0.6}50%{opacity:1}}
+</style>
+</head>
+<body>
+<div id="bg-grid"></div>
+<div class="orb" id="orb1"></div>
+<div class="orb" id="orb2"></div>
+<div class="orb" id="orb3"></div>
+
+<!-- Date Picker Modal -->
+<div class="modal-bg hidden" id="modal-bg">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <p class="modal-title">断酒を始めた日を選ぶ</p>
+    <p class="modal-sub">過去の日付も選べます</p>
+    <input type="date" id="date-input">
+    <p id="date-preview"></p>
+    <button class="btn-confirm" onclick="confirmDate()">この日からスタート →</button>
+    <button class="btn-cancel" onclick="hideModal()">キャンセル</button>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="logo-row">
+      <span class="logo-wave">〜</span>
+      <span class="logo-text">SOBER WAVE</span>
+      <span class="logo-wave">〜</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)">🏠 ホーム</button>
+    <button class="tab" onclick="switchTab(1)">🌑 お酒の真実</button>
+    <button class="tab" onclick="switchTab(2)">🗺️ 10年の旅</button>
+  </div>
+
+  <!-- TAB 0: HOME -->
+  <div class="panel active" id="panel-0"></div>
+
+  <!-- TAB 1: FACTS -->
+  <div class="panel" id="panel-1"></div>
+
+  <!-- TAB 2: JOURNEY -->
+  <div class="panel" id="panel-2"></div>
+</div>
+
+<script>
+// ── DATA ──
+const MILESTONES = [
+  {days:1,    icon:"💧",title:"毒素排出スタート",     body:"血中アルコールがゼロに。肝臓が静かに修復を始める。"},
+  {days:3,    icon:"🧠",title:"脳が呼吸する",         body:"思考のモヤが晴れる。夢を見るようになる。"},
+  {days:7,    icon:"✨",title:"肌が輝き始める",        body:"顔色が明るく、目のクマが薄くなる。体重-0.5kg前後。"},
+  {days:14,   icon:"❤️",title:"心臓が感謝する",        body:"血圧が正常域に。動悸が激減。体力が戻ってくる。"},
+  {days:30,   icon:"🌿",title:"肝臓の奇跡",           body:"肝機能値が正常化。免疫力が劇的に向上。"},
+  {days:60,   icon:"😴",title:"睡眠の革命",           body:"深睡眠の時間が倍に。朝の目覚めが完全に変わる。"},
+  {days:90,   icon:"🔥",title:"新しい神経回路",        body:"依存性の回路が再配線完了。気分が安定して人生が楽しい。"},
+  {days:180,  icon:"🏆",title:"完全変容",             body:"脳の報酬系が正常化。ストレスに強くなり、真の幸福感が戻る。"},
+  {days:365,  icon:"🌟",title:"伝説の1年",            body:"肝臓がほぼ完全再生。がんリスク大幅低下。人生が変わった。"},
+  {days:730,  icon:"🚀",title:"2年：脳の完全再生",     body:"認知機能が飲酒前より高くなる。記憶力・判断力が最高潮。"},
+  {days:1095, icon:"💪",title:"3年：体が別人",         body:"筋肉量が増加し、基礎代謝が上がる。見た目が10歳若返る。"},
+  {days:1460, icon:"💰",title:"4年：財産を築く",       body:"節約額が約220万円超。投資・趣味・旅行に使えるお金が劇的に増えた。"},
+  {days:1825, icon:"🎯",title:"5年：人生の目標達成",   body:"目標への集中力が飛躍的に向上。キャリア・人間関係が最高の状態に。"},
+  {days:2190, icon:"🧬",title:"6年：細胞レベルの若返り",body:"テロメアの短縮が抑制。老化速度が遅くなる。"},
+  {days:2555, icon:"🌏",title:"7年：世界が広がる",     body:"クリアな頭で挑戦できた経験が積み重なり、可能性が無限に感じられる。"},
+  {days:2920, icon:"🛡️",title:"8年：病気知らず",       body:"アルコール性疾患リスクがほぼゼロに。体そのものが財産。"},
+  {days:3285, icon:"🧘",title:"9年：悟りに近い平静",  body:"感情のコントロールが完璧に。マインドフルネスの効果が何倍にも。"},
+  {days:3650, icon:"👑",title:"10年：伝説になる",      body:"約550万円節約。脳・心臓・肝臓すべてが最高の状態。あなたは本物の伝説だ。"},
+];
+
+const SEED_FACTS = [
+  {id:1, icon:"🧠",cat:"脳への影響", title:"脳細胞を溶かす",   body:"アルコールは脳の海馬（記憶中枢）を直接萎縮させる。週5杯以上で海馬の体積が有意に減少することが証明されている。"},
+  {id:2, icon:"😴",cat:"睡眠破壊",  title:"睡眠は偽物だった", body:"お酒で眠れた気がするのは「鎮静」であり「睡眠」ではない。深睡眠が破壊され、翌朝の疲労が2倍以上になる。"},
+  {id:3, icon:"💸",cat:"お金の真実",title:"年間いくら消えた？",body:"1日1,500円×365日＝年間約55万円。10年で550万円。海外旅行15回分、高級車1台分のお金だ。"},
+  {id:4, icon:"⏰",cat:"時間の浪費",title:"人生の時間を盗む", body:"二日酔いの回復に平均8〜12時間。週2回飲むと年間1,000時間以上が消える。それは1.5ヶ月分の人生だ。"},
+  {id:5, icon:"💪",cat:"筋肉",     title:"筋肉を分解する",   body:"アルコールはコルチゾールを急増させ、テストステロンを下げる。飲酒後の筋タンパク合成は最大37%低下する。"},
+  {id:6, icon:"🫀",cat:"心臓",     title:"心臓を老化させる", body:"習慣的飲酒は心房細動リスクを1.5倍に高める。「少量は心臓に良い」は古い神話で最新研究では否定されている。"},
+  {id:7, icon:"😰",cat:"メンタル", title:"不安を増幅させる", body:"お酒はGABAを増やし一時的に不安を消す。しかし翌日はリバウンドで不安が2倍に増幅。自己投薬は地獄のループ。"},
+  {id:8, icon:"🦠",cat:"免疫",     title:"免疫を無力化する", body:"飲酒後24時間は免疫機能が最大70%低下。風邪・インフルエンザに感染しやすくなり、回復も遅くなる。"},
+  {id:9, icon:"🏃",cat:"運動能力", title:"努力を無駄にする", body:"飲酒後の運動は効果が激減。有酸素能力が最大12%低下。ジムで頑張った努力をお酒が帳消しにする。"},
+  {id:10,icon:"🔮",cat:"将来リスク",title:"がんリスクを高める",body:"アルコールはWHO認定の発がん物質グループ1。大腸・乳房・食道・肝臓など7種類のがんリスクを確実に高める。"},
+];
+
+const AFFIRMATIONS = [
+  "今日も勝った。それだけで十分。",
+  "未来の自分が今のあなたに感謝している。",
+  "クリアな頭で見る朝の光は、別格だ。",
+  "飲まないことは弱さではない。最強の選択だ。",
+  "この一瞬の選択が、明日の自分を作る。",
+  "節約したお金で、本当の夢を叶えよう。",
+  "あなたの意志の力は本物だ。証明し続けろ。",
+  "酔いなき夜だけが、本物の休息をくれる。",
+  "10年後の自分が待っている。行け。",
+  "飲みたい衝動は嵐だ。嵐は必ず過ぎ去る。",
+];
+
+const HOOKS = [
+  {icon:"💰",stat:"¥550万",label:"10年で節約できる金額"},
+  {icon:"🧠",stat:"37%↑",  label:"断酒後の集中力向上"},
+  {icon:"😴",stat:"2倍",   label:"深睡眠が増える"},
+  {icon:"❤️",stat:"-30%",  label:"心臓病リスクの低下"},
+  {icon:"⏰",stat:"1,000h",label:"年間で取り戻せる時間"},
+  {icon:"💪",stat:"10歳",  label:"若返ると言われる見た目"},
+];
+
+const SAVINGS_PER_DAY = 1500;
+
+// ── STATE ──
+let startDate = localStorage.getItem('sb_start') || null;
+let currentTab = 0;
+let affIdx = Math.floor(Math.random() * AFFIRMATIONS.length);
+let hookIdx = 0;
+let facts = [...SEED_FACTS];
+let factIdCounter = 100;
+let flippedFactId = null;
+let generating = false;
+let celebTimeout = null;
+
+// ── HELPERS ──
+const getDays  = () => startDate ? Math.max(0, Math.floor((Date.now()-new Date(startDate).getTime())/86400000)) : 0;
+const getHours = () => startDate ? Math.floor(((Date.now()-new Date(startDate).getTime())%86400000)/3600000) : 0;
+const getMins  = () => startDate ? Math.floor(((Date.now()-new Date(startDate).getTime())%3600000)/60000) : 0;
+const toDateStr = iso => { const d=new Date(iso); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const savings = () => Math.floor(getDays() * SAVINGS_PER_DAY).toLocaleString();
+
+// ── PARTICLES ──
+function burst(n=20) {
+  const cols = ["#FFD700","#FF6B35","#7ECBF7","#A8E063","#FF8FA3","#C8B1E4"];
+  for(let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const sz = 6+Math.random()*10;
+    const x = 20+Math.random()*60, y = 20+Math.random()*60;
+    const dx = (Math.random()-0.5)*220, dy = -(60+Math.random()*160);
+    p.style.cssText = `left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;background:${cols[i%cols.length]};--dx:${dx}px;--dy:${dy}px;`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 1600);
+  }
+}
+
+// ── TABS ──
+function switchTab(i) {
+  currentTab = i;
+  document.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('active',idx===i));
+  document.querySelectorAll('.panel').forEach((p,idx)=>p.classList.toggle('active',idx===i));
+  render();
+}
+
+// ── MODAL ──
+function showModal() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('date-input').value = today;
+  document.getElementById('date-input').max = today;
+  updateDatePreview();
+  document.getElementById('modal-bg').classList.remove('hidden');
+}
+function hideModal() { document.getElementById('modal-bg').classList.add('hidden'); }
+document.getElementById('modal-bg').addEventListener('click', hideModal);
+document.getElementById('date-input').addEventListener('input', updateDatePreview);
+function updateDatePreview() {
+  const val = document.getElementById('date-input').value;
+  if(!val){document.getElementById('date-preview').textContent='';return;}
+  const d = Math.max(0,Math.floor((Date.now()-new Date(val+'T00:00:00').getTime())/86400000));
+  document.getElementById('date-preview').textContent = `${d}日間、すでに頑張っている ✨`;
+}
+function confirmDate() {
+  const val = document.getElementById('date-input').value;
+  if(!val) return;
+  startDate = new Date(val+'T00:00:00').toISOString();
+  localStorage.setItem('sb_start', startDate);
+  hideModal();
+  burst(32);
+  render();
+}
+function resetRecord() {
+  if(!confirm('記録をリセットしますか？')) return;
+  startDate = null;
+  localStorage.removeItem('sb_start');
+  render();
+}
+
+// ── RENDER HOME ──
+function renderHome() {
+  const el = document.getElementById('panel-0');
+  if(!startDate) {
+    el.innerHTML = renderStartScreen();
+    initSunRays();
+    initCarousel();
+  } else {
+    el.innerHTML = renderTracking();
+    renderUnlocked();
+    startTimer();
+  }
+}
+
+function renderStartScreen() {
+  const rays = [...Array(8)].map((_,i)=>`<div class="sun-ray" style="transform:rotate(${i*45}deg);animation-delay:${i*0.15}s"></div>`).join('');
+  return `
+  <div class="sunrise-card">
+    <div class="sun-rays">${rays}</div>
+    <span class="sun-circle">☀️</span>
+    <h1 class="hero-title">新しい朝が<br>待っている</h1>
+    <p class="hero-sub">断酒は「やめる」じゃない。<br>もっと豊かな人生を<strong>選ぶ</strong>ことだ。</p>
+  </div>
+  <div class="carousel-wrap">
+    <p class="carousel-label">断酒があなたに与えるもの</p>
+    <div class="hook-wrap" id="hook-wrap">
+      ${HOOKS.map((h,i)=>`
+        <div class="hook-card${i===0?' active':''}" id="hook-${i}">
+          <div class="hook-icon-wrap">${h.icon}</div>
+          <div><span class="hook-stat">${h.stat}</span><span class="hook-label">${h.label}</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="hook-dots" id="hook-dots">
+      ${HOOKS.map((_,i)=>`<div class="hook-dot${i===0?' active':''}" onclick="goHook(${i})"></div>`).join('')}
+    </div>
+  </div>
+  <div class="timeline-teaser">
+    ${[{d:"1日目",e:"💧",t:"体が喜び始める"},{d:"7日目",e:"✨",t:"肌と目が輝く"},{d:"30日目",e:"🌿",t:"肝臓が再生する"},{d:"1年後",e:"🌟",t:"人生が変わる"}]
+      .map(item=>`<div class="teaser-item"><div class="teaser-dot">${item.e}</div><div><span class="teaser-day">${item.d}</span><br><span class="teaser-title">${item.t}</span></div></div>`).join('')}
+  </div>
+  <button class="btn-main" onclick="showModal()">✦ 今日から始める</button>
+  <button class="btn-sub" onclick="showModal()">すでに始めている方はこちら</button>
+  <div class="warm-msg"><p class="warm-text">あなたがここにいるだけで、<br>すでに一歩踏み出している。✨</p></div>`;
+}
+
+function renderTracking() {
+  const days = getDays(), hrs = getHours(), mins = getMins();
+  const nextMs = MILESTONES.find(m=>m.days>days);
+  const prog = nextMs ? Math.min(100,(days/nextMs.days)*100) : 100;
+  return `
+  <div class="date-badge">
+    <span class="date-badge-l">🗓 ${toDateStr(startDate)} 開始</span>
+    <button class="btn-date-change" onclick="showModal()">変更</button>
+  </div>
+  <div class="timer-card">
+    <p class="timer-label">⚡ 断酒継続中</p>
+    <div class="timer-row">
+      <div class="timer-block"><span class="timer-num" id="t-days">${days}</span><span class="timer-u">日</span></div>
+      <span class="timer-colon">:</span>
+      <div class="timer-block"><span class="timer-num" id="t-hrs">${hrs}</span><span class="timer-u">時間</span></div>
+      <span class="timer-colon">:</span>
+      <div class="timer-block"><span class="timer-num" id="t-mins">${mins}</span><span class="timer-u">分</span></div>
+    </div>
+    <div class="savings-row">
+      <div class="savings-box"><span class="savings-l">節約額</span><span class="savings-v" id="t-savings">¥${savings()}</span></div>
+      <div class="savings-box"><span class="savings-l">取り戻した時間</span><span class="savings-v">${Math.round(days*2.7)}時間</span></div>
+    </div>
+  </div>
+  <div class="aff-card" onclick="nextAff()">
+    <span class="aff-q">"</span>
+    <p class="aff-text" id="aff-text">${AFFIRMATIONS[affIdx]}</p>
+    <p class="aff-hint">タップで次へ</p>
+  </div>
+  ${nextMs ? `
+  <div class="next-card">
+    <p class="next-l">▶ 次のマイルストーン</p>
+    <div class="next-row">
+      <span class="next-icon">${nextMs.icon}</span>
+      <div style="flex:1">
+        <p class="next-title">${nextMs.title}</p>
+        <p class="next-days">あと <strong>${nextMs.days-days}</strong> 日</p>
+        <div class="prog-bg"><div class="prog-fill" style="width:${prog}%"></div></div>
+      </div>
+    </div>
+  </div>` : ''}
+  <p class="sec-title">🏅 解放済みの恩恵</p>
+  <div id="unlocked-list"></div>
+  <button class="btn-reset" onclick="resetRecord()">記録をリセット</button>`;
+}
+
+function renderUnlocked() {
+  const days = getDays();
+  const unlocked = MILESTONES.filter(m=>m.days<=days);
+  const el = document.getElementById('unlocked-list');
+  if(!el) return;
+  if(unlocked.length===0){el.innerHTML='<p class="dim-text">もうすぐ最初の恩恵が解放される！</p>';return;}
+  el.innerHTML = unlocked.map(m=>`
+    <div class="ms-card" onclick="celebMs(${m.days})">
+      <span class="ms-icon">${m.icon}</span>
+      <div><p class="ms-title">${m.title}</p><p class="ms-body">${m.body}</p><p class="ms-day">${m.days}日目達成 ✓</p></div>
+    </div>`).join('');
+}
+
+function celebMs(id) {
+  const cards = document.querySelectorAll('.ms-card');
+  cards.forEach(c=>c.classList.remove('celeb'));
+  burst(12);
+}
+
+// ── CAROUSEL ──
+let hookTimer;
+function initCarousel() {
+  clearInterval(hookTimer);
+  hookTimer = setInterval(()=>goHook((hookIdx+1)%HOOKS.length), 2800);
+}
+function goHook(i) {
+  hookIdx = i;
+  document.querySelectorAll('.hook-card').forEach((c,idx)=>c.classList.toggle('active',idx===i));
+  document.querySelectorAll('.hook-dot').forEach((d,idx)=>d.classList.toggle('active',idx===i));
+}
+
+// ── SUN RAYS ──
+function initSunRays() {
+  document.querySelectorAll('.sun-ray').forEach((r,i)=>{
+    r.style.transform = `rotate(${i*45}deg)`;
+    r.style.animationDelay = `${i*0.15}s`;
+  });
+}
+
+// ── AFFIRMATION ──
+function nextAff() {
+  affIdx = (affIdx+1) % AFFIRMATIONS.length;
+  const el = document.getElementById('aff-text');
+  if(el) el.textContent = AFFIRMATIONS[affIdx];
+}
+
+// ── TIMER ──
+let timerInterval;
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    const d=document.getElementById('t-days'), h=document.getElementById('t-hrs'), m=document.getElementById('t-mins'), s=document.getElementById('t-savings');
+    if(d) d.textContent=getDays();
+    if(h) h.textContent=getHours();
+    if(m) m.textContent=getMins();
+    if(s) s.textContent='¥'+savings();
+  }, 30000);
+}
+
+// ── RENDER FACTS ──
+function renderFacts() {
+  const days = getDays();
+  const el = document.getElementById('panel-1');
+  const damage = [
+    {label:"脳細胞の損失（推定）",val:`${(days*0.002).toFixed(2)}%`,col:"#FF6B6B"},
+    {label:"失った睡眠",val:`${Math.round(days*0.5)}時間`,col:"#FFA07A"},
+    {label:"消えたお金",val:`¥${savings()}`,col:"#FFD700"},
+    {label:"免疫低下した日",val:`${days}日分`,col:"#FF8FA3"},
+  ];
+  el.innerHTML = `
+  <div class="horror-header">
+    <p class="horror-title">お酒があなたに<br>していること</p>
+    <div class="fact-counter" id="fact-counter">${facts.length}個の真実を暴いた</div>
+    <p class="horror-sub">カードをタップ → 詳細を見る</p>
+  </div>
+  <button class="btn-shake" id="btn-shake" onclick="randomFact()">🎲 ランダムで真実を暴く</button>
+  <div class="facts-grid" id="facts-grid"></div>
+  <button class="btn-load-more" id="btn-more" onclick="loadMoreFacts()">さらに酒害を暴く ∞</button>
+  <p class="load-hint" id="load-hint">AIが毎回ユニークな酒害の真実を生成します</p>
+  <div class="damage-card">
+    <p class="damage-title">📊 もし飲み続けていたら…</p>
+    <div class="damage-grid">
+      ${damage.map(d=>`<div class="damage-item"><p class="damage-val" style="color:${d.col}">${d.val}</p><p class="damage-label">${d.label}</p></div>`).join('')}
+    </div>
+    <p class="damage-note">* 断酒によってこれだけの損害を回避した</p>
+  </div>`;
+  renderFactCards();
+}
+
+function renderFactCards() {
+  const grid = document.getElementById('facts-grid');
+  if(!grid) return;
+  grid.innerHTML = facts.map((f,i)=>`
+    <div class="fact-card${flippedFactId===f.id?' flipped':''}${i>=facts.length-3&&i>=10?' new-fact':''}" onclick="flipFact(${f.id})">
+      ${flippedFactId===f.id
+        ?`<div class="fact-back"><span class="fact-back-cat">${f.cat}</span><p class="fact-back-body">${f.body}</p><p class="fact-tap">タップで戻る</p></div>`
+        :`<div class="fact-front"><span class="fact-icon">${f.icon}</span><span class="fact-cat">${f.cat}</span><p class="fact-title">${f.title}</p><p class="fact-tap">タップ →</p></div>`
+      }
+    </div>`).join('');
+  const counter = document.getElementById('fact-counter');
+  if(counter) counter.textContent = `${facts.length}個の真実を暴いた`;
+}
+
+function flipFact(id) {
+  flippedFactId = flippedFactId===id ? null : id;
+  renderFactCards();
+}
+
+function randomFact() {
+  const btn = document.getElementById('btn-shake');
+  if(btn){btn.classList.add('shaking');setTimeout(()=>btn.classList.remove('shaking'),600);}
+  flippedFactId = null;
+  setTimeout(()=>{
+    flippedFactId = facts[Math.floor(Math.random()*facts.length)].id;
+    renderFactCards();
+  }, 300);
+}
+
+async function loadMoreFacts() {
+  if(generating) return;
+  generating = true;
+  const btn = document.getElementById('btn-more');
+  const hint = document.getElementById('load-hint');
+  if(btn){btn.disabled=true;btn.innerHTML='<div class="spinner"></div>AIが新しい酒害を生成中…';}
+  if(hint) hint.style.display='none';
+
+  const existingTitles = facts.map(f=>f.title).join('、');
+  const prompt = `あなたはアルコールの害についての専門家です。
+以下はすでに表示済みの酒害カードのタイトルです：${existingTitles}
+
+これらと重複しない、新しい酒害を3つ生成してください。
+科学的に正確で、衝撃的で、断酒へのモチベーションを高める内容にしてください。
+日本語で、必ずJSON配列のみを返してください（説明文・マークダウン不要）：
+[{"icon":"絵文字1文字","cat":"カテゴリ（10文字以内）","title":"タイトル（15文字以内）","body":"説明（60〜90文字）"}]`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    const data = await res.json();
+    const raw = data.content?.find(b=>b.type==="text")?.text||"";
+    const clean = raw.replace(/```json|```/g,"").trim();
+    const parsed = JSON.parse(clean);
+    parsed.forEach(f=>facts.push({...f,id:factIdCounter++}));
+    renderFactCards();
+    if(btn){btn.disabled=false;btn.textContent='さらに酒害を暴く ∞';}
+    if(hint){hint.style.display='';hint.textContent='AIが毎回ユニークな酒害の真実を生成します';}
+  } catch(e) {
+    if(btn){btn.disabled=false;btn.textContent='⚠️ エラー。もう一度試す';}
+    if(hint) hint.style.display='none';
+  }
+  generating = false;
+}
+
+// ── RENDER JOURNEY ──
+function renderJourney() {
+  const days = getDays();
+  const unlocked = MILESTONES.filter(m=>m.days<=days);
+  const el = document.getElementById('panel-2');
+  const prog = Math.min(100,(days/3650)*100);
+  const tl = MILESTONES.map((m,i)=>{
+    const un = days>=m.days;
+    const isCur = !un && (i===0||days>=MILESTONES[i-1].days);
+    const dotStyle = un
+      ? 'background:linear-gradient(135deg,#FFD700,#FF6B35);box-shadow:0 0 10px rgba(255,107,53,0.4)'
+      : isCur
+      ? 'background:rgba(255,215,0,0.15);border:2px solid #FFD700;box-shadow:0 0 18px rgba(255,215,0,0.6)'
+      : 'background:#0e0e1a;border:2px solid #1a1a2e';
+    const lineColor = un ? '#FFD700' : '#1a1a2e';
+    const label = m.days<365 ? `${m.days}日` : `${Math.round(m.days/365)}年`;
+    return `
+    <div class="tl-item">
+      ${i<MILESTONES.length-1?`<div class="tl-line" style="background:${lineColor}"></div>`:''}
+      <div class="tl-dot" style="${dotStyle}">${un?m.icon:isCur?'●':'●'}</div>
+      <div class="tl-content" style="opacity:${un||isCur?1:0.35}">
+        <div class="tl-header">
+          <span class="tl-title" style="color:${un?'#FFD700':isCur?'#fff':'#555'}">${m.title}</span>
+          <span class="tl-days">${label}</span>
+        </div>
+        ${un||isCur?`<p class="tl-body">${m.body}</p>`:''}
+        ${un?`<p class="tl-check">✓ 達成済み</p>`:''}
+        ${isCur&&!un?`<p class="tl-next">← あと${m.days-days}日</p>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `
+  <div class="journey-hero">
+    <p class="journey-title">10年間の旅路</p>
+    <p class="journey-sub">一歩ずつ、確実に変わっていく</p>
+    <div class="j-stats">
+      <div class="j-stat"><span class="j-n">${unlocked.length}</span><span class="j-l">/ ${MILESTONES.length} 達成</span></div>
+      <div class="j-div"></div>
+      <div class="j-stat"><span class="j-n">¥${Math.floor(days*SAVINGS_PER_DAY/10000)}万</span><span class="j-l">節約済み</span></div>
+      <div class="j-div"></div>
+      <div class="j-stat"><span class="j-n">${Math.round(prog)}%</span><span class="j-l">旅の進捗</span></div>
+    </div>
+    <div class="master-prog"><div class="master-fill" style="width:${prog}%"></div></div>
+  </div>
+  <div class="timeline-wrap">${tl}</div>
+  <div class="vision-card">
+    <p class="vision-title">👑 10年後のあなたへ</p>
+    <p class="vision-body">10年間の断酒で節約できる金額は約<strong>550万円</strong>。<br>脳・心臓・肝臓はすべて最高の状態。<br>認知症リスク・がんリスクは大幅に低下。<br>友人・家族・仕事――すべての関係が深まっている。<br><br><b>そのあなたは、今日の選択から生まれる。</b></p>
+  </div>`;
+}
+
+// ── MAIN RENDER ──
+function render() {
+  renderHome();
+  if(currentTab===1) renderFacts();
+  if(currentTab===2) renderJourney();
+}
+
+// lazy render other tabs on first visit
+const origSwitch = switchTab;
+window.switchTab = function(i) {
+  origSwitch(i);
+  if(i===1) renderFacts();
+  if(i===2) renderJourney();
+};
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
